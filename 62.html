@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Философия: Тренажёр 62 определений</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f7f6f2;
+      color: #1e293b;
+    }
+    code, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.28s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="bg-[#1e293b] text-white sticky top-0 z-30 shadow-md border-b border-slate-700/80">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#2f5d50] border border-emerald-400/30 flex items-center justify-center font-extrabold text-white text-sm shadow-sm">
+          Φ62
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base leading-tight">Философия: Тренажёр 62 определений</h1>
+          <p class="text-[11px] text-slate-300 hidden sm:block">Карточки • Умный тест • Найди пару • Впиши термин • Словарь</p>
+        </div>
+      </div>
+
+      <!-- 5 Modes Nav -->
+      <nav class="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700 overflow-x-auto max-w-full">
+        <button type="button" data-tab="cards" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-[#2f5d50] text-white">🃏 Карточки</button>
+        <button type="button" data-tab="quiz" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60">🎯 Тест</button>
+        <button type="button" data-tab="match" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60">🔗 Найди пару</button>
+        <button type="button" data-tab="type" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60">✍️ Впиши термин</button>
+        <button type="button" data-tab="dict" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60">📖 Словарь</button>
+      </nav>
+
+      <!-- Progress & Reset -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 uppercase tracking-wide">Выучено</div>
+            <div class="text-xs font-bold text-emerald-400"><span id="hdrLearned">0</span> / 62 (<span id="hdrPct">0%</span>)</div>
+          </div>
+          <div class="w-16 sm:w-20 h-2 bg-slate-700 rounded-full overflow-hidden">
+            <div id="hdrBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <button type="button" id="resetBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-rose-600/90 text-slate-300 hover:text-white border border-slate-700 transition" title="Сбросить прогресс">
+          Сброс
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ==================== VIEW 1: FLASHCARDS ==================== -->
+    <section id="view-cards" class="space-y-5">
+      <!-- Controls Bar -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="fcScopeBtns">
+            <button type="button" data-scope="all" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1e293b] text-white">Все (62)</button>
+            <button type="button" data-scope="left" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Левый (24)</button>
+            <button type="button" data-scope="mid" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Средний (24)</button>
+            <button type="button" data-scope="right" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Правый (14)</button>
+            <button type="button" data-scope="unlearned" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200">Невыученные</button>
+            <button type="button" data-scope="hard" class="fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">Сложные</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="fcGroupSelect" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="all">Все смысловые темы</option>
+            </select>
+            <button type="button" id="fcDirBtn" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-bold text-slate-700 transition">
+              ⇄ Термин → Определение
+            </button>
+            <button type="button" id="fcShuffleBtn" class="px-3 py-1.5 rounded-xl border border-stone-300 bg-stone-50 hover:bg-stone-100 text-xs font-bold text-slate-700 transition">
+              🔀 Перемешать
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div id="fcEmptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center space-y-3">
+        <div class="text-3xl">🎉</div>
+        <div class="text-lg font-extrabold text-slate-800">В этой выборке карточек больше нет!</div>
+        <p class="text-sm text-slate-500">Выбери другой фильтр выше или перейди в «Тест» для закрепления.</p>
+      </div>
+
+      <div id="fcStage" class="max-w-3xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-semibold text-slate-500 px-1">
+          <span id="fcCounter">Карточка 1 из 62</span>
+          <span id="fcBadges" class="flex items-center gap-1.5"></span>
+        </div>
+
+        <!-- 3D Flip Card -->
+        <div class="perspective-1000 cursor-pointer select-none" id="fcCardWrapper">
+          <div id="fcCardInner" class="flip-card-inner">
+            <!-- Front -->
+            <div class="flip-card-face bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-10 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span id="fcFrontLabel" class="font-bold uppercase tracking-wider">Термин</span>
+                <span class="font-mono">Space / клик — перевернуть</span>
+              </div>
+              <div id="fcFrontText" class="my-auto py-6 text-center text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug"></div>
+              <div class="text-center text-xs text-slate-400">Нажми на карточку, чтобы увидеть ответ</div>
+            </div>
+            <!-- Back -->
+            <div class="flip-card-face flip-card-back bg-white rounded-3xl border-2 border-[#2f5d50]/40 shadow-md p-6 sm:p-10 flex flex-col justify-between">
+              <div class="flex items-center justify-between text-xs text-[#2f5d50]">
+                <span id="fcBackLabel" class="font-bold uppercase tracking-wider">Определение</span>
+                <span id="fcBackMeta" class="font-mono text-slate-400"></span>
+              </div>
+              <div id="fcBackText" class="my-auto py-4 text-center text-base sm:text-lg font-medium text-slate-800 leading-relaxed"></div>
+              <div id="fcHintBox" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 text-left"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hint & Navigation -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button type="button" id="fcPrevBtn" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-xs font-bold text-slate-700 transition">← Назад</button>
+          <button type="button" id="fcShowHintBtn" class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-xs font-bold text-amber-900 transition">
+            💡 Показать ассоциацию
+          </button>
+          <button type="button" id="fcNextBtn" class="px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-stone-100 text-xs font-bold text-slate-700 transition">Вперёд →</button>
+        </div>
+
+        <!-- 3 Rating Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button type="button" id="fcRate1" class="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span class="font-mono px-1.5 py-0.5 rounded bg-rose-200/70 text-[11px]">1</span> Не знаю (повторить)
+          </button>
+          <button type="button" id="fcRate2" class="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span class="font-mono px-1.5 py-0.5 rounded bg-amber-200/70 text-[11px]">2</span> Сомневаюсь
+          </button>
+          <button type="button" id="fcRate3" class="p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 text-[#2f5d50] font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+            <span class="font-mono px-1.5 py-0.5 rounded bg-emerald-200/70 text-[11px]">3</span> Выучила!
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ==================== -->
+    <section id="view-quiz" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🎯 Умный тест (4 варианта)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Варианты подбираются из той же смысловой группы, чтобы тренировать реальное различение.</p>
+          </div>
+          <button type="button" id="quizStartBtn" class="px-5 py-2.5 rounded-xl bg-[#2f5d50] hover:bg-[#244a40] text-white font-bold text-sm transition shadow-sm">
+            ▶ Начать новый тест
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-[#f7f6f2] border border-stone-200">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Режим</label>
+            <select id="quizModeSel" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold">
+              <option value="term">Угадать термин по определению</option>
+              <option value="def">Угадать определение по термину</option>
+              <option value="mix">Микс (вперемешку)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Область</label>
+            <select id="quizScopeSel" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold">
+              <option value="all">Все 62 термина</option>
+              <option value="left">Левый столбец (24)</option>
+              <option value="mid">Средний столбец (24)</option>
+              <option value="right">Правый столбец (14)</option>
+              <option value="unlearned">Только невыученные</option>
+              <option value="hard">Только сложные</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Количество вопросов</label>
+            <select id="quizCountSel" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-semibold">
+              <option value="10" selected>10 вопросов</option>
+              <option value="20">20 вопросов</option>
+              <option value="30">30 вопросов</option>
+              <option value="62">Все доступные</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="quizContainer" class="max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: MATCH GAME ==================== -->
+    <section id="view-match" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">🔗 Найди пару (6 терминов)</h2>
+          <p class="text-xs text-slate-500">Кликни сначала по термину слева, затем по его определению справа.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="matchScopeSel" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold">
+            <option value="all">Все (62)</option>
+            <option value="left">Левый столбец</option>
+            <option value="mid">Средний столбец</option>
+            <option value="right">Правый столбец</option>
+            <option value="unlearned">Невыученные</option>
+          </select>
+          <div class="px-3 py-2 rounded-xl bg-stone-100 text-xs font-mono font-bold text-slate-700">⏱ <span id="matchTimer">00:00</span></div>
+          <div class="px-3 py-2 rounded-xl bg-rose-50 text-xs font-bold text-rose-700">Ошибок: <span id="matchErrors">0</span></div>
+          <div class="px-3 py-2 rounded-xl bg-emerald-50 text-xs font-bold text-[#2f5d50]">Пар: <span id="matchFound">0</span>/6</div>
+          <button type="button" id="matchNewBtn" class="px-4 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white text-xs font-bold transition">🔄 Новый раунд</button>
+        </div>
+      </div>
+
+      <div id="matchWinBanner" class="hidden bg-emerald-50 border border-emerald-300 rounded-2xl p-5 text-center space-y-2">
+        <div class="text-2xl font-extrabold text-[#2f5d50]">🎉 Раунд пройден!</div>
+        <p id="matchWinText" class="text-sm text-slate-700"></p>
+        <button type="button" id="matchWinNextBtn" class="mt-2 px-5 py-2 rounded-xl bg-[#2f5d50] text-white text-xs font-bold hover:bg-[#244a40] transition">Следующие 6 пар →</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div id="matchTermsCol" class="space-y-2.5"></div>
+        <div id="matchDefsCol" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TYPE TERM ==================== -->
+    <section id="view-type" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">✍️ Впиши термин (Активное воспроизведение)</h2>
+          <p class="text-xs text-slate-500">Регистр и «ё/е» не важны. Принимаются короткие названия (например, <code>НТР</code>, <code>Антропология</code>, <code>Экзистенциализм</code>).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="typeScopeSel" class="px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs font-semibold">
+            <option value="all">Все (62)</option>
+            <option value="left">Левый столбец (24)</option>
+            <option value="mid">Средний столбец (24)</option>
+            <option value="right">Правый столбец (14)</option>
+            <option value="unlearned">Невыученные</option>
+            <option value="hard">Сложные</option>
+          </select>
+          <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">
+            🔥 Серия: <span id="typeStreak">0</span> (рек. <span id="typeBestStreak">0</span>)
+          </div>
+        </div>
+      </div>
+
+      <div id="typeStage" class="max-w-2xl mx-auto bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="typeMeta" class="font-bold uppercase tracking-wider">Определение</span>
+          <span id="typeCounter" class="font-mono">1 / 62</span>
+        </div>
+        <div id="typeDefText" class="text-base sm:text-lg font-medium text-slate-800 leading-relaxed bg-[#f7f6f2] p-5 rounded-2xl border border-stone-200"></div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="typeHintAssocBtn" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-xs font-bold text-amber-900 transition">💡 Ассоциация</button>
+          <button type="button" id="typeHintLetterBtn" class="px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200 hover:bg-stone-200 text-xs font-bold text-slate-700 transition">🔤 Первая буква и длина</button>
+        </div>
+        <div id="typeHintOut" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950"></div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="typeInput" type="text" autocomplete="off" placeholder="Введи термин и нажми Enter..." class="flex-1 px-4 py-3 rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#2f5d50] text-sm sm:text-base font-semibold" />
+          <button type="button" id="typeCheckBtn" class="px-6 py-3 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white font-bold text-sm transition">Проверить (Enter)</button>
+        </div>
+
+        <div id="typeFeedback" class="hidden p-4 rounded-2xl text-sm space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: DICTIONARY & CHEATSHEET ==================== -->
+    <section id="view-dict" class="hidden space-y-5">
+      <!-- Collapsible Trap Pairs -->
+      <div class="bg-white rounded-2xl border border-amber-300/80 shadow-sm overflow-hidden">
+        <button type="button" id="toggleTrapsBtn" class="w-full px-5 py-4 flex items-center justify-between text-left bg-amber-50/80 hover:bg-amber-100/70 transition">
+          <div>
+            <div class="font-extrabold text-sm sm:text-base text-amber-950">⚠️ Пары-ловушки (что чаще всего путают на зачёте)</div>
+            <div class="text-xs text-amber-800">9 главных сравнений: Онтология/Гносеология/Аксиология, Пантеизм/Деизм/Гилозоизм, Дедукция/Индукция и др.</div>
+          </div>
+          <span id="trapsArrow" class="font-bold text-amber-900 text-sm">Показать ↓</span>
+        </button>
+        <div id="trapsBody" class="hidden p-4 sm:p-5 overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse border border-stone-200">
+            <thead>
+              <tr class="bg-[#1e293b] text-white">
+                <th class="p-2.5 text-left border border-slate-700 w-1/4">Что путают</th>
+                <th class="p-2.5 text-left border border-slate-700">Как отличить за 3 секунды</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200">
+              <tr class="bg-white"><td class="p-2.5 font-bold">Онтология vs Гносеология vs Аксиология</td><td class="p-2.5"><strong>Онто-</strong> = что существует (бытие); <strong>Гносео-</strong> = как мы это узнаём (познание); <strong>Аксио-</strong> = что для нас важно (ценности).</td></tr>
+              <tr class="bg-stone-50/60"><td class="p-2.5 font-bold">Материализм vs Идеализм</td><td class="p-2.5"><strong>Материализм</strong>: первичен физический мир (мозг → мысль). <strong>Идеализм</strong>: первичен дух/идея (сначала замысел, потом материя).</td></tr>
+              <tr class="bg-white"><td class="p-2.5 font-bold">Монизм vs Дуализм</td><td class="p-2.5"><strong>Монизм</strong> = ОДНО начало мира (либо всё материя, либо всё дух). <strong>Дуализм</strong> = ДВА равноправных начала (материя + дух у Декарта).</td></tr>
+              <tr class="bg-stone-50/60"><td class="p-2.5 font-bold">Рационализм vs Эмпиризм vs Сенсуализм</td><td class="p-2.5"><strong>Рационализм</strong> = главный разум; <strong>Эмпиризм</strong> = опыт и эксперимент; <strong>Сенсуализм</strong> = всё знание строго из органов чувств и ощущений.</td></tr>
+              <tr class="bg-white"><td class="p-2.5 font-bold">Пантеизм vs Деизм vs Гилозоизм</td><td class="p-2.5"><strong>Пантеизм</strong>: Бог = сама природа. <strong>Деизм</strong>: Бог-часовщик завёл мир и не вмешивается. <strong>Гилозоизм</strong>: живая/одушевлённая вся материя (даже камни).</td></tr>
+              <tr class="bg-stone-50/60"><td class="p-2.5 font-bold">Дедукция vs Индукция</td><td class="p-2.5"><strong>Дедукция</strong> (Шерлок): от ОБЩЕГО правила к ЧАСТНОМУ факту. <strong>Индукция</strong>: от ЧАСТНЫХ наблюдений к ОБЩЕМУ выводу.</td></tr>
+              <tr class="bg-white"><td class="p-2.5 font-bold">Патристика vs Схоластика</td><td class="p-2.5"><strong>Патристика</strong> (II–VIII вв.): «отцы Церкви» закладывают основы веры. <strong>Схоластика</strong> (IX–XV вв.): «школьная» философия доказывает веру логикой Аристотеля.</td></tr>
+              <tr class="bg-stone-50/60"><td class="p-2.5 font-bold">Человек vs Личность</td><td class="p-2.5"><strong>Человек</strong> = биосоциальный вид (рождается им). <strong>Личность</strong> = социальный субъект с ответственностью и моралью (им становятся).</td></tr>
+              <tr class="bg-white"><td class="p-2.5 font-bold">Понятие vs Категория</td><td class="p-2.5"><strong>Понятие</strong> — общие признаки любого предмета («стул»). <strong>Категория</strong> — предельно широкое, фундаментальное понятие («бытие», «материя», «время»).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Search & Grouping Controls -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <input id="dictSearch" type="text" placeholder="Поиск по 62 терминам и определениям..." class="flex-1 min-w-[220px] px-4 py-2 rounded-xl border border-stone-300 text-sm" />
+        <div class="flex items-center gap-1.5 bg-stone-100 p-1 rounded-xl">
+          <button type="button" data-dgroup="columns" class="dict-group-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1e293b] text-white">По 3 столбцам</button>
+          <button type="button" data-dgroup="semantic" class="dict-group-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">По смысловым блокам</button>
+        </div>
+      </div>
+
+      <div id="dictContainer" class="space-y-6"></div>
+    </section>
+
+  </main>
+
+  <script>
+// ===== ALL 62 DEFINITIONS VERBATIM + GROUPS + ALIASES + LIFE ASSOCIATIONS =====
+const TERMS = [
+  // --- ЛЕВЫЙ СТОЛБЕЦ (1–24) ---
+  { id: 1, col: "left", group: "Разделы философии", term: "Философия", aliases: ["философия"], def: "форма духовно-практического освоения мира, выработка целостного знания о сущем и всеобщем; буквально «любовь к мудрости», теоретическая сердцевина мировоззрения", hint: "«Главный компас» мировоззрения: задаёт самые большие вопросы о смысле всего." },
+  { id: 2, col: "left", group: "Разделы философии", term: "Онтология", aliases: ["онтология"], def: "учение о бытии, его структуре, формах, принципах и законах существования", hint: "Инвентаризация Вселенной: отвечает на вопрос «что вообще существует?»." },
+  { id: 3, col: "left", group: "Разделы философии", term: "Гносеология", aliases: ["гносеология"], def: "учение о познании, изучающее отношения субъекта и объекта, возможности и границы познания, его формы и критерии истины", hint: "Как работает наш «детектор истины»: откуда мы знаем, что знаем?" },
+  { id: 4, col: "left", group: "Разделы философии", term: "Антропология (философская антропология)", aliases: ["антропология", "философская антропология"], def: "учение о человеке, его природе, сущности, происхождении, смысле жизни и месте в мире", hint: "Зеркало человечества: «кто я и зачем я в этом мире?»." },
+  { id: 5, col: "left", group: "Разделы философии", term: "Аксиология", aliases: ["аксиология"], def: "философское учение о ценностях, их природе, классификации и ценностном отношении человека к миру", hint: "«Весы важности»: почему дружба, свобода или красота нам дороги." },
+  { id: 6, col: "left", group: "Направления и методы", term: "Герменевтика", aliases: ["герменевтика"], def: "искусство и теория толкования и понимания текстов, смыслов и знаковых систем", hint: "Переводчик скрытых смыслов — как бог Гермес, объяснявший людям послания богов." },
+  { id: 7, col: "left", group: "Направления и методы", term: "Феноменология", aliases: ["феноменология"], def: "философское направление и метод описания «чистых» феноменов сознания, данных в непосредственном опыте, без навязывания внешних теоретических схем", hint: "Смотреть на чашку кофе «чистым взглядом» без ярлыков и теорий — только то, что прямо в сознании." },
+  { id: 8, col: "left", group: "Направления и методы", term: "Постмодернизм", aliases: ["постмодернизм"], def: "направление современной культуры и философии второй половины XX века, характеризующееся отказом от единых метаповествований, скепсисом к абсолютным истинам, плюрализмом, иронией и цитатностью", hint: "Мем-коллаж с иронией: нет одной «главной правды», всё перемешано и цитируется." },
+  { id: 9, col: "left", group: "Направления и методы", term: "Позитивизм", aliases: ["позитивизм"], def: "направление философии, утверждающее, что подлинное знание даётся только конкретными (положительными) науками и фактами опыта, а метафизика беспредметна", hint: "Строгий учёный: «покажи факты и прибор, а пустые рассуждения о духе убери»." },
+  { id: 10, col: "left", group: "Направления и методы", term: "Экзистенциализм (философия существования)", aliases: ["экзистенциализм", "философия существования"], def: "направление XX века, ставящее в центр проблему конкретного человеческого существования («существование предшествует сущности»), свободы, выбора, отчуждения и смысла жизни", hint: "Ты сам автор своей жизни: сначала ты есть, а кем стать — решаешь своими выборами." },
+  { id: 11, col: "left", group: "История философии", term: "Натурфилософия", aliases: ["натурфилософия"], def: "умозрительное истолкование природы, рассматривающее её в целостности как единое начало или систему", hint: "Античный мудрец, объясняющий всю природу «из головы» без лаборатории (всё из воды/огня)." },
+  { id: 12, col: "left", group: "История философии", term: "Патристика", aliases: ["патристика"], def: "совокупность учений «отцов Церкви» (II–VIII вв.), заложивших основы христианской теологии и средневековой философии", hint: "От лат. pater (отец) — «отцы Церкви», писавшие фундамент христианства в раннем Средневековье." },
+  { id: 13, col: "left", group: "История философии", term: "Схоластика", aliases: ["схоластика"], def: "«школьная» средневековая философия (IX–XV вв.), стремившаяся систематизировать и рационально обосновать догматы веры с помощью формальной логики (в частности, наследия Аристотеля)", hint: "От «школа» (schola) — университетские споры Средневековья, доказывающие веру логикой Аристотеля." },
+  { id: 14, col: "left", group: "Онтология и начала мира", term: "Материализм", aliases: ["материализм"], def: "направление, признающее материю первичной и независимой от сознания, а сознание — свойством высокоорганизованной материи (или вторичным по отношению к бытию)", hint: "Сначала железо и мозг (материя), а мысли — это уже программа, запущенная на мозге." },
+  { id: 15, col: "left", group: "Онтология и начала мира", term: "Идеализм", aliases: ["идеализм"], def: "направление, утверждающее первичность духа, идеи или сознания по отношению к материи (различают объективный и субъективный идеализм)", hint: "Сначала чертёж/идея в уме, а физический мир — лишь воплощение этой идеи." },
+  { id: 16, col: "left", group: "Онтология и начала мира", term: "Монизм", aliases: ["монизм"], def: "философское учение, объясняющее многообразие мира через единое начало (субстанцию) — материальное или идеальное", hint: "«Моно» = один: у всего мира ровно один «кирпичик» в основе." },
+  { id: 17, col: "left", group: "Онтология и начала мира", term: "Дуализм", aliases: ["дуализм"], def: "учение, признающее два равноправных, независимых друг от друга начала бытия — материальное и идеальное (например, протяжённую и мыслящую субстанции у Декарта)", hint: "«Дуо» = два: тело и душа у Декарта как две независимые параллельные реальности." },
+  { id: 18, col: "left", group: "Теория познания", term: "Рационализм", aliases: ["рационализм"], def: "направление в теории познания, признающее разум основным источником достоверного и всеобще-необходимого знания", hint: "Математик, доверяющий чистому разуму и формулам больше, чем обманчивым глазам." },
+  { id: 19, col: "left", group: "Теория познания", term: "Сенсуализм", aliases: ["сенсуализм"], def: "направление в гносеологии, согласно которому всякое знание возникает из ощущений и чувственного опыта («нет ничего в интеллекте, чего раньше не было бы в чувствах»)", hint: "«Сенсоры» (органы чувств): пока не потрогаешь и не увидишь, в голове ничего не появится." },
+  { id: 20, col: "left", group: "Теория познания", term: "Эмпиризм", aliases: ["эмпиризм"], def: "направление, опирающееся на чувственный опыт и эксперимент как главный источник и критерий достоверности знания", hint: "Лаборатория и практика: «проверим в эксперименте, работает ли это на деле»." },
+  { id: 21, col: "left", group: "Теория познания", term: "Иррационализм", aliases: ["иррационализм"], def: "направление, утверждающее, что мир или важнейшие стороны бытия и человека (воля, интуиция, бессознательное) непостижимы для логического разума", hint: "Любовь, интуиция и порыв воли — их нельзя просчитать на калькуляторе." },
+  { id: 22, col: "left", group: "Онтология и начала мира", term: "Бытие", aliases: ["бытие"], def: "предельно широкое понятие, обозначающее существование мира и всего сущего в целом (бытие природы, человека, общества, духа)", hint: "Самый большой зонт в философии — накрывает вообще всё, что существует." },
+  { id: 23, col: "left", group: "Онтология и начала мира", term: "Материя", aliases: ["материя"], def: "философская категория для обозначения объективной реальности, существующей вне и независимо от сознания и отражаемой им", hint: "Стол останется в комнате, даже если ты закроешь глаза и выйдешь из неё." },
+  { id: 24, col: "left", group: "Онтология и начала мира", term: "Пространство", aliases: ["пространство"], def: "форма существования материи, характеризующая её протяжённость, структурность, сосуществование и взаимное расположение объектов", hint: "«Где и рядом с чем»: 3D-координаты, не дающие всем предметам слипнуться в одну точку." },
+
+  // --- СРЕДНИЙ СТОЛБЕЦ (25–48) ---
+  { id: 25, col: "mid", group: "Онтология и начала мира", term: "Движение", aliases: ["движение"], def: "любое изменение вообще: от перемещения в пространстве до качественных превращений и развития", hint: "Не только бег, но и рост цветка, старение, таяние льда — вообще любое изменение." },
+  { id: 26, col: "mid", group: "Онтология и начала мира", term: "Время", aliases: ["время"], def: "форма существования материи, выражающая длительность бытия и последовательность смены состояний и процессов", hint: "«Когда и в каком порядке»: лента событий, чтобы всё не случилось в один миг." },
+  { id: 27, col: "mid", group: "Познание и наука", term: "Закон", aliases: ["закон"], def: "существенная, устойчивая, повторяющаяся и необходимая связь между явлениями или процессами", hint: "Яблоко всегда падает вниз — устойчивое правило природы, а не случайность." },
+  { id: 28, col: "mid", group: "Человек и сознание", term: "Личность", aliases: ["личность"], def: "человек как субъект сознательной деятельности, социальных отношений, ответственности, морали и культуры", hint: "Не просто паспорт и тело, а характер, поступки и ответственность в обществе." },
+  { id: 29, col: "mid", group: "Человек и сознание", term: "Человек", aliases: ["человек"], def: "биосоциальное существо, обладающее разумом, речью, способностью к целеполагающей деятельности, труду и культуре", hint: "50% биология (тело) + 50% социум (речь, труд, культура)." },
+  { id: 30, col: "mid", group: "Человек и сознание", term: "Сознание", aliases: ["сознание"], def: "субъективный образ объективного мира, высшая форма психического отражения, связанная с речью, рефлексией и ценностно-смысловой ориентацией человека", hint: "«Внутренний экран» в голове, на котором отражается мир и мы сами себя осознаём." },
+  { id: 31, col: "mid", group: "Познание и наука", term: "Познание", aliases: ["познание"], def: "процесс отражения и воспроизведения действительности в мышлении человека, направленный на получение объективного знания", hint: "Путь от «не знаю» к «разобралась, как это устроено на самом деле»." },
+  { id: 32, col: "mid", group: "Познание и наука", term: "Рациональность", aliases: ["рациональность"], def: "характеристика мышления и деятельности, опирающаяся на разум, логику, обоснованность, целесообразность и проверяемые критерии", hint: "Трезвый расчёт: есть цель, логичные аргументы и понятная проверка." },
+  { id: 33, col: "mid", group: "Человек и сознание", term: "Мышление", aliases: ["мышление"], def: "опосредованное и обобщённое познание действительности, процесс оперирования понятиями, суждениями и умозаключениями", hint: "«Процессор мозга», который связывает понятия и делает выводы даже без прямого взгляда на предмет." },
+  { id: 34, col: "mid", group: "Познание и наука", term: "Практика", aliases: ["практика"], def: "чувственно-предметная, целесообразная деятельность людей по преобразованию природы, общества и самих себя; важнейший критерий истины", hint: "Тест-драйв теории в реальной жизни: если мост стоит — расчёты были верны." },
+  { id: 35, col: "mid", group: "Познание и наука", term: "Истина", aliases: ["истина"], def: "адекватное, верное отражение объекта познающим субъектом, соответствующее самой действительности", hint: "Совпадение «карты в голове» с реальной местностью." },
+  { id: 36, col: "mid", group: "Познание и наука", term: "Опыт", aliases: ["опыт"], def: "единство чувственного восприятия и практического взаимодействия человека с миром, лежащее в основе познания", hint: "«Набитые шишки» + всё, что сама увидела, потрогала и сделала." },
+  { id: 37, col: "mid", group: "Познание и наука", term: "Метод", aliases: ["метод"], def: "совокупность приёмов, правил и операций теоретического и практического освоения действительности, путь к достижению цели", hint: "Пошаговый рецепт или маршрут, как прийти к результату." },
+  { id: 38, col: "mid", group: "Познание и наука", term: "Наука", aliases: ["наука"], def: "сфера человеческой деятельности по выработке, систематизации и проверке объективных знаний о мире", hint: "«Фабрика проверенных знаний» с формулами, опытами и строгой системой." },
+  { id: 39, col: "mid", group: "Познание и наука", term: "Понятие", aliases: ["понятие"], def: "форма мышления, отражающая общие и существенные признаки предметов или явлений", hint: "Слово-ярлык в уме: «стул» — это предмет для сидения со спинкой (общие главные признаки)." },
+  { id: 40, col: "mid", group: "Познание и наука", term: "Категория", aliases: ["категория"], def: "предельно широкое, фундаментальное понятие, выражающее наиболее общие свойства и отношения бытия и познания", hint: "«Понятие-гигант» высшего уровня: Бытие, Материя, Время, Причина." },
+  { id: 41, col: "mid", group: "Познание и наука", term: "Система", aliases: ["система"], def: "упорядоченное множество взаимосвязанных элементов, образующее целостное единство со свойствами, не сводимыми к свойствам отдельных частей", hint: "Часы: шестерёнки по отдельности время не показывают, а собранные вместе — показывают." },
+  { id: 42, col: "mid", group: "Общество и техника", term: "Государство", aliases: ["государство"], def: "политическая организация публичной власти в обществе, обладающая суверенитетом, определённой территорией, аппаратом управления и принуждения", hint: "«Управляющая компания» страны с границами, полицией, судами и независимостью." },
+  { id: 43, col: "mid", group: "Общество и техника", term: "Право", aliases: ["право"], def: "система общеобязательных норм и правил поведения, установленных или санкционированных государством и регулирующих общественные отношения", hint: "Официальные правила игры, за нарушение которых государство может наказать." },
+  { id: 44, col: "mid", group: "Общество и техника", term: "Общество", aliases: ["общество"], def: "исторически развивающаяся совокупность форм совместной жизнедеятельности людей и связей между ними", hint: "Большая сеть связей между людьми: семьи, вузы, друзья, работа — все вместе." },
+  { id: 45, col: "mid", group: "Общество и техника", term: "Цивилизация", aliases: ["цивилизация"], def: "уровень и характер социокультурного развития общества (материального, технического, правового, институционального), а также конкретный историко-культурный тип общества", hint: "«Уровень прокачки» общества (города, законы, технологии) или эпоха (Античная, Западная)." },
+  { id: 46, col: "mid", group: "Общество и техника", term: "Общественный прогресс", aliases: ["общественный прогресс", "прогресс"], def: "направление развития от простого к сложному, от низшего к высшему, связанное с совершенствованием социальной организации, знаний, условий жизни и раскрытием человеческих возможностей", hint: "Лестница вверх: от каменного топора и бесправия — к медицине, науке и правам человека." },
+  { id: 47, col: "mid", group: "Общество и техника", term: "Техника", aliases: ["техника"], def: "совокупность искусственных средств, орудий, машин и технологий, создаваемых человеком для осуществления деятельности и управления процессами", hint: "«Искусственные руки и мозги» человека — от молотка до нейросетей." },
+  { id: 48, col: "mid", group: "Общество и техника", term: "Научно-техническая революция (НТР)", aliases: ["научно-техническая революция", "нтр", "научно-техническая революция (нтр)"], def: "коренное качественное преобразование производительных сил на основе превращения науки в ведущий фактор развития техники и производства", hint: "Момент, когда наука стала главным двигателем заводов: компьютеры, космос, автоматизация." },
+
+  // --- ПРАВЫЙ СТОЛБЕЦ (49–62) ---
+  { id: 49, col: "right", group: "Культура и духовная сфера", term: "Мировоззрение", aliases: ["мировоззрение"], def: "обобщённая система взглядов, ценностей, убеждений и идеалов человека и общества на мир в целом и место человека в нём", hint: "«Очки», через которые человек смотрит на весь мир и решает, что хорошо, а что плохо." },
+  { id: 50, col: "right", group: "Культура и духовная сфера", term: "Религия", aliases: ["религия"], def: "форма мировоззрения и практики, основанная на вере в сверхъестественное (Бога, богов, духов, высшие силы) и связанная с культом и обрядностью", hint: "Вера в высшие силы + обряды и традиции (храмы, молитвы, праздники)." },
+  { id: 51, col: "right", group: "Культура и духовная сфера", term: "Культура", aliases: ["культура"], def: "совокупность материальных и духовных ценностей, символов, норм, смыслов и способов деятельности, созданных человеком и передаваемых из поколения в поколение", hint: "«Вторая природа» — всё, что создали люди (язык, искусство, этикет, архитектура)." },
+  { id: 52, col: "right", group: "Разделы философии", term: "Этика", aliases: ["этика"], def: "философская дисциплина, изучающая мораль (нравственность), её происхождение, природу, нормы, добро и зло, долг и совесть", hint: "Наука о «хорошо и плохо», совести и нравственном долге." },
+  { id: 53, col: "right", group: "Разделы философии", term: "Эстетика", aliases: ["эстетика"], def: "философская наука о прекрасном, возвышенном, трагическом, комическом, об эстетическом освоении мира и искусстве", hint: "Наука о красоте, вкусе и том, почему картина или музыка вызывают мурашки." },
+  { id: 54, col: "right", group: "Бог, природа и материя", term: "Пантеизм", aliases: ["пантеизм"], def: "учение, отождествляющее Бога и природу (или рассматривающее Бога как безличное начало, растворённое в мире)", hint: "«Пан» = всё + «Теос» = Бог: Бог растворён во всей природе (Бог = Природа)." },
+  { id: 55, col: "right", group: "Бог, природа и материя", term: "Деизм", aliases: ["деизм"], def: "учение, признающее Бога первопричиной мира, который создал его и установил законы природы, но после акта творения не вмешивается в его течение", hint: "Бог-часовщик: собрал часы Вселенной, завёл пружину и отошёл наблюдать." },
+  { id: 56, col: "right", group: "Бог, природа и материя", term: "Гилозоизм", aliases: ["гилозоизм"], def: "учение о всеобщей одушевлённости материи, о том, что жизнь или её зачатки присущи всей материи", hint: "От «материя + жизнь»: вся материя живая и одушевлённая, даже камни и планеты." },
+  { id: 57, col: "right", group: "Логика и наука", term: "Научная революция", aliases: ["научная революция"], def: "коренной переворот в науке, меняющий фундаментальные законы, методы, картину мира и господствующую парадигму", hint: "«Перепрошивка» науки: переход от «Солнце крутится вокруг Земли» к Копернику или к Эйнштейну." },
+  { id: 58, col: "right", group: "Логика и наука", term: "Парадигма", aliases: ["парадигма"], def: "признанная всеми научная картинка/модель постановки проблем и их решений, задающая стандарт исследования в определённый исторический период (по Т. Куну)", hint: "Общепринятый «учебник и правила игры» для всех учёных в конкретную эпоху (Т. Кун)." },
+  { id: 59, col: "right", group: "Логика и наука", term: "Софистика", aliases: ["софистика"], def: "древнегреческое учение и практика аргументации, в которых сознательно используются логические уловки и кажущиеся доводы (софизмы) ради победы в споре или практического успеха", hint: "Хитрый спорщик, который жонглирует словами, чтобы выиграть спор любой ценой, даже если не прав." },
+  { id: 60, col: "right", group: "Логика и наука", term: "Дедукция", aliases: ["дедукция"], def: "способ рассуждения от общего положения (посылки) к частному выводу", hint: "Метод Шерлока: все люди смертны (общее) → Сократ человек → Сократ смертен (частное)." },
+  { id: 61, col: "right", group: "Логика и наука", term: "Индукция", aliases: ["индукция"], def: "способ рассуждения от частных фактов и наблюдений к общему выводу или обобщению", hint: "Видел 100 белых лебедей (частное) → сделал вывод: «все лебеди белые» (общее)." },
+  { id: 62, col: "right", group: "Логика и наука", term: "Диалектика", aliases: ["диалектика"], def: "учение о наиболее общих законах становления, взаимосвязи и развития бытия и мышления, а также искусство ведения диалога и выявления противоречий", hint: "Всё течёт и развивается через борьбу противоположностей (тезис + антитезис → новый уровень)." }
+];
+
+const SEMANTIC_GROUPS = [...new Set(TERMS.map(t => t.group))];
+
+// ===== STATE & STORAGE =====
+const STORAGE_KEY = "phil_62_trainer_v1";
+let state = {
+  tab: "cards",
+  learned: {},     // { id: true }
+  hard: {},        // { id: true }
+  bestStreak: 0,
+  fcScope: "all",
+  fcGroup: "all",
+  fcDir: "termToDef", // or "defToTerm"
+  fcDeck: [],
+  fcIdx: 0,
+  fcFlipped: false,
+  dictGroup: "columns"
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p) {
+        state.learned = p.learned || {};
+        state.hard = p.hard || {};
+        state.bestStreak = p.bestStreak || 0;
+      }
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      learned: state.learned,
+      hard: state.hard,
+      bestStreak: state.bestStreak
+    }));
+  } catch (e) {}
+}
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function filterByScope(scope, group = "all") {
+  return TERMS.filter(t => {
+    if (scope === "left" && t.col !== "left") return false;
+    if (scope === "mid" && t.col !== "mid") return false;
+    if (scope === "right" && t.col !== "right") return false;
+    if (scope === "unlearned" && state.learned[t.id]) return false;
+    if (scope === "hard" && !state.hard[t.id]) return false;
+    if (group !== "all" && t.group !== group) return false;
+    return true;
+  });
+}
+
+function updateHeaderProgress() {
+  const cnt = Object.keys(state.learned).length;
+  const pct = Math.round((cnt / TERMS.length) * 100);
+  document.getElementById("hdrLearned").textContent = cnt;
+  document.getElementById("hdrPct").textContent = pct + "%";
+  document.getElementById("hdrBar").style.width = pct + "%";
+  document.getElementById("typeBestStreak").textContent = state.bestStreak;
+}
+
+// ===== TAB SWITCHING =====
+function switchTab(tab) {
+  state.tab = tab;
+  ["cards", "quiz", "match", "type", "dict"].forEach(t => {
+    const el = document.getElementById("view-" + t);
+    if (el) el.classList.toggle("hidden", t !== tab);
+  });
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.className = active
+      ? "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition whitespace-nowrap bg-[#2f5d50] text-white"
+      : "nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-700/60";
+  });
+  if (tab === "cards") renderFlashcard();
+  if (tab === "quiz" && !quizState.active) startQuiz();
+  if (tab === "match" && matchState.pairs.length === 0) startMatchRound();
+  if (tab === "type" && typeState.deck.length === 0) initTypeMode();
+  if (tab === "dict") renderDict();
+}
+
+// ===== MODE 1: FLASHCARDS =====
+function rebuildFlashcardDeck(doShuffle = false) {
+  let list = filterByScope(state.fcScope, state.fcGroup);
+  if (doShuffle) list = shuffle(list);
+  state.fcDeck = list;
+  state.fcIdx = 0;
+  state.fcFlipped = false;
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  const emptyEl = document.getElementById("fcEmptyState");
+  const stageEl = document.getElementById("fcStage");
+  if (state.fcDeck.length === 0) {
+    emptyEl.classList.remove("hidden");
+    stageEl.classList.add("hidden");
+    return;
+  }
+  emptyEl.classList.add("hidden");
+  stageEl.classList.remove("hidden");
+
+  if (state.fcIdx >= state.fcDeck.length) state.fcIdx = 0;
+  const item = state.fcDeck[state.fcIdx];
+
+  document.getElementById("fcCounter").textContent = `Карточка ${state.fcIdx + 1} из ${state.fcDeck.length}`;
+  const colName = item.col === "left" ? "Левый" : (item.col === "mid" ? "Средний" : "Правый");
+  let badges = `<span class="px-2 py-0.5 rounded-full bg-stone-200/80 text-slate-700">${colName}</span>`;
+  badges += `<span class="px-2 py-0.5 rounded-full bg-stone-100 border border-stone-200 text-slate-600">${item.group}</span>`;
+  if (state.learned[item.id]) badges += `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-[#2f5d50] font-bold">✓ Выучено</span>`;
+  if (state.hard[item.id]) badges += `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">★ Сложное</span>`;
+  document.getElementById("fcBadges").innerHTML = badges;
+
+  const inner = document.getElementById("fcCardInner");
+  inner.classList.toggle("is-flipped", state.fcFlipped);
+
+  const hintBox = document.getElementById("fcHintBox");
+  hintBox.classList.add("hidden");
+  hintBox.innerHTML = `<strong>💡 Ассоциация:</strong> ${escapeHtml(item.hint)}`;
+
+  const frontText = document.getElementById("fcFrontText");
+  const backText = document.getElementById("fcBackText");
+  document.getElementById("fcBackMeta").textContent = `#${item.id}`;
+
+  if (state.fcDir === "termToDef") {
+    document.getElementById("fcFrontLabel").textContent = "Термин";
+    document.getElementById("fcBackLabel").textContent = "Определение";
+    frontText.className = "my-auto py-6 text-center text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug";
+    frontText.textContent = item.term;
+    backText.className = "my-auto py-4 text-center text-base sm:text-lg font-medium text-slate-800 leading-relaxed";
+    backText.textContent = item.def;
+  } else {
+    document.getElementById("fcFrontLabel").textContent = "Определение";
+    document.getElementById("fcBackLabel").textContent = "Термин";
+    frontText.className = "my-auto py-4 text-center text-base sm:text-lg font-medium text-slate-800 leading-relaxed";
+    frontText.textContent = item.def;
+    backText.className = "my-auto py-6 text-center text-2xl sm:text-3xl font-extrabold text-[#2f5d50] leading-snug";
+    backText.textContent = item.term;
+  }
+}
+
+function flipFlashcard() {
+  state.fcFlipped = !state.fcFlipped;
+  document.getElementById("fcCardInner").classList.toggle("is-flipped", state.fcFlipped);
+}
+
+function rateFlashcard(level) {
+  if (state.fcDeck.length === 0) return;
+  const item = state.fcDeck[state.fcIdx];
+  if (level === 1) {
+    state.hard[item.id] = true;
+    delete state.learned[item.id];
+  } else if (level === 2) {
+    delete state.learned[item.id];
+  } else if (level === 3) {
+    state.learned[item.id] = true;
+    delete state.hard[item.id];
+  }
+  saveState();
+  updateHeaderProgress();
+
+  // If filtering by unlearned/hard, remove from current deck if no longer matching
+  if ((state.fcScope === "unlearned" && state.learned[item.id]) || (state.fcScope === "hard" && !state.hard[item.id])) {
+    state.fcDeck.splice(state.fcIdx, 1);
+    if (state.fcIdx >= state.fcDeck.length) state.fcIdx = 0;
+  } else {
+    state.fcIdx = (state.fcIdx + 1) % state.fcDeck.length;
+  }
+  state.fcFlipped = false;
+  renderFlashcard();
+}
+
+// ===== MODE 2: SMART QUIZ =====
+let quizState = { active: false, questions: [], idx: 0, correct: 0, mistakes: [], answered: false };
+
+function pickSmartDistractors(target, count = 3) {
+  const sameGroup = shuffle(TERMS.filter(t => t.id !== target.id && t.group === target.group));
+  const others = shuffle(TERMS.filter(t => t.id !== target.id && t.group !== target.group));
+  return [...sameGroup, ...others].slice(0, count);
+}
+
+function startQuiz() {
+  const mode = document.getElementById("quizModeSel").value;
+  const scope = document.getElementById("quizScopeSel").value;
+  const count = parseInt(document.getElementById("quizCountSel").value, 10) || 10;
+
+  const pool = shuffle(filterByScope(scope));
+  const container = document.getElementById("quizContainer");
+  if (pool.length === 0) {
+    container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-stone-200 text-center text-slate-500">В выбранной области нет терминов. Выбери другую область!</div>`;
+    return;
+  }
+
+  const picked = pool.slice(0, Math.min(count, pool.length));
+  quizState = {
+    active: true,
+    idx: 0,
+    correct: 0,
+    mistakes: [],
+    answered: false,
+    questions: picked.map(item => {
+      const qType = mode === "mix" ? (Math.random() < 0.5 ? "term" : "def") : mode;
+      const distractors = pickSmartDistractors(item, 3);
+      const options = shuffle([item, ...distractors]);
+      return { item, qType, options };
+    })
+  };
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById("quizContainer");
+  if (quizState.idx >= quizState.questions.length) {
+    renderQuizSummary();
+    return;
+  }
+  const q = quizState.questions[quizState.idx];
+  quizState.answered = false;
+
+  const promptLabel = q.qType === "term" ? "Угадай термин по определению" : "Угадай определение по термину";
+  const promptText = q.qType === "term" ? q.item.def : q.item.term;
+
+  container.innerHTML = `
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-5">
+      <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+        <span class="uppercase tracking-wider text-[#2f5d50]">${promptLabel}</span>
+        <span class="font-mono">Вопрос ${quizState.idx + 1} / ${quizState.questions.length} • Верно: ${quizState.correct}</span>
+      </div>
+      <div class="${q.qType === "def" ? "text-2xl font-extrabold text-slate-900" : "text-base sm:text-lg font-medium text-slate-800 leading-relaxed"} bg-[#f7f6f2] p-5 rounded-2xl border border-stone-200">
+        ${escapeHtml(promptText)}
+      </div>
+      <div id="quizOpts" class="space-y-2.5"></div>
+      <div id="quizFb" class="hidden p-4 rounded-2xl text-xs sm:text-sm space-y-2"></div>
+      <div id="quizNextRow" class="hidden flex justify-end">
+        <button type="button" id="quizNextBtn" class="px-5 py-2.5 rounded-xl bg-[#1e293b] hover:bg-slate-800 text-white font-bold text-sm transition">
+          ${quizState.idx + 1 === quizState.questions.length ? "Показать итоги →" : "Следующий вопрос →"}
+        </button>
+      </div>
+    </div>
+  `;
+
+  const optsEl = document.getElementById("quizOpts");
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "w-full text-left p-3.5 rounded-2xl border border-stone-200 bg-white hover:border-[#2f5d50] hover:bg-emerald-50/30 text-xs sm:text-sm text-slate-800 transition flex items-start gap-3";
+    btn.innerHTML = `<span class="font-mono font-bold text-slate-400">${String.fromCharCode(65 + i)}.</span><span>${escapeHtml(q.qType === "term" ? opt.term : opt.def)}</span>`;
+    btn.addEventListener("click", () => {
+      if (quizState.answered) return;
+      quizState.answered = true;
+      const isRight = opt.id === q.item.id;
+      if (isRight) quizState.correct++;
+      else quizState.mistakes.push(q.item);
+
+      optsEl.querySelectorAll("button").forEach((b, bIdx) => {
+        b.disabled = true;
+        const rightOpt = q.options[bIdx].id === q.item.id;
+        if (rightOpt) b.className = "w-full text-left p-3.5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm text-emerald-950 font-semibold flex items-start gap-3";
+        else if (bIdx === i) b.className = "w-full text-left p-3.5 rounded-2xl border-2 border-rose-500 bg-rose-50 text-xs sm:text-sm text-rose-950 flex items-start gap-3";
+        else b.className = "w-full text-left p-3.5 rounded-2xl border border-stone-200 bg-stone-50/50 text-xs sm:text-sm text-slate-400 flex items-start gap-3";
+      });
+
+      const fb = document.getElementById("quizFb");
+      fb.classList.remove("hidden");
+      fb.className = isRight
+        ? "p-4 rounded-2xl text-xs sm:text-sm space-y-2 bg-emerald-50 border border-emerald-200 text-emerald-950"
+        : "p-4 rounded-2xl text-xs sm:text-sm space-y-2 bg-rose-50 border border-rose-200 text-rose-950";
+      fb.innerHTML = `
+        <div><strong>${isRight ? "✓ Верно!" : "✕ Ошибка."}</strong> <strong>${escapeHtml(q.item.term)}</strong></div>
+        <div class="text-amber-900 bg-amber-50 p-2.5 rounded-xl border border-amber-200"><strong>💡 Ассоциация:</strong> ${escapeHtml(q.item.hint)}</div>
+        ${!isRight ? `<button type="button" id="quizMarkHardBtn" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition">★ Добавить в сложные</button>` : ""}
+      `;
+      document.getElementById("quizMarkHardBtn")?.addEventListener("click", (e) => {
+        state.hard[q.item.id] = true;
+        delete state.learned[q.item.id];
+        saveState();
+        updateHeaderProgress();
+        e.target.textContent = "✓ Добавлено в сложные";
+        e.target.disabled = true;
+      });
+      document.getElementById("quizNextRow").classList.remove("hidden");
+      document.getElementById("quizNextBtn").addEventListener("click", () => {
+        quizState.idx++;
+        renderQuizQuestion();
+      });
+    });
+    optsEl.appendChild(btn);
+  });
+}
+
+function renderQuizSummary() {
+  const total = quizState.questions.length;
+  const pct = Math.round((quizState.correct / total) * 100);
+  const mistakesHtml = quizState.mistakes.length === 0
+    ? `<div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-sm">Идеально! Ни одной ошибки 🎉</div>`
+    : `<div class="space-y-2 text-left">
+        <div class="font-bold text-sm text-rose-800">Разбор ошибок (${quizState.mistakes.length}):</div>
+        ${quizState.mistakes.map(m => `
+          <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 text-xs sm:text-sm space-y-1">
+            <div class="font-bold text-slate-900">${escapeHtml(m.term)}</div>
+            <div class="text-slate-700">${escapeHtml(m.def)}</div>
+            <div class="text-amber-900"><strong>💡</strong> ${escapeHtml(m.hint)}</div>
+          </div>
+        `).join("")}
+      </div>`;
+
+  document.getElementById("quizContainer").innerHTML = `
+    <div class="bg-white rounded-3xl border border-stone-200 shadow-sm p-6 sm:p-8 text-center space-y-5">
+      <div class="text-4xl font-extrabold text-[#2f5d50]">${quizState.correct} / ${total} (${pct}%)</div>
+      <p class="text-sm text-slate-600">${pct >= 85 ? "Отличный результат! Можно идти на зачёт." : "Хорошая тренировка — повтори ошибки ниже и пройди ещё раз."}</p>
+      ${mistakesHtml}
+      <button type="button" id="quizRestartBtn" class="px-6 py-3 rounded-xl bg-[#2f5d50] hover:bg-[#244a40] text-white font-bold text-sm transition">🔄 Пройти новый тест</button>
+    </div>
+  `;
+  document.getElementById("quizRestartBtn").addEventListener("click", startQuiz);
+}
+
+// ===== MODE 3: MATCH GAME =====
+let matchState = { pairs: [], selectedTerm: null, selectedDef: null, matched: {}, errors: 0, sec: 0, timerId: null };
+
+function startMatchRound() {
+  clearInterval(matchState.timerId);
+  const scope = document.getElementById("matchScopeSel").value;
+  let pool = shuffle(filterByScope(scope));
+  if (pool.length < 6) pool = shuffle(TERMS);
+  matchState = {
+    pairs: pool.slice(0, 6),
+    selectedTerm: null,
+    selectedDef: null,
+    matched: {},
+    errors: 0,
+    sec: 0,
+    timerId: null
+  };
+  document.getElementById("matchWinBanner").classList.add("hidden");
+  document.getElementById("matchErrors").textContent = "0";
+  document.getElementById("matchFound").textContent = "0";
+  document.getElementById("matchTimer").textContent = "00:00";
+
+  matchState.timerId = setInterval(() => {
+    matchState.sec++;
+    const m = String(Math.floor(matchState.sec / 60)).padStart(2, "0");
+    const s = String(matchState.sec % 60).padStart(2, "0");
+    document.getElementById("matchTimer").textContent = `${m}:${s}`;
+  }, 1000);
+
+  renderMatchBoard();
+}
+
+function renderMatchBoard() {
+  const tCol = document.getElementById("matchTermsCol");
+  const dCol = document.getElementById("matchDefsCol");
+  tCol.innerHTML = "";
+  dCol.innerHTML = "";
+
+  const leftTerms = shuffle(matchState.pairs);
+  const rightDefs = shuffle(matchState.pairs);
+
+  leftTerms.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = item.id;
+    btn.className = "match-term w-full text-left p-4 rounded-2xl border-2 border-stone-200 bg-white hover:border-[#1e293b] font-bold text-sm text-slate-900 transition shadow-sm";
+    btn.textContent = item.term;
+    btn.addEventListener("click", () => handleMatchClick("term", item.id, btn));
+    tCol.appendChild(btn);
+  });
+
+  rightDefs.forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.id = item.id;
+    btn.className = "match-def w-full text-left p-3.5 rounded-2xl border-2 border-stone-200 bg-white hover:border-[#1e293b] text-xs sm:text-sm text-slate-700 leading-snug transition shadow-sm";
+    btn.textContent = item.def;
+    btn.addEventListener("click", () => handleMatchClick("def", item.id, btn));
+    dCol.appendChild(btn);
+  });
+}
+
+function handleMatchClick(kind, id, btnEl) {
+  if (matchState.matched[id]) return;
+
+  if (kind === "term") {
+    document.querySelectorAll(".match-term").forEach(b => b.classList.remove("border-amber-500", "bg-amber-50"));
+    matchState.selectedTerm = { id, el: btnEl };
+    btnEl.classList.add("border-amber-500", "bg-amber-50");
+  } else {
+    document.querySelectorAll(".match-def").forEach(b => b.classList.remove("border-amber-500", "bg-amber-50"));
+    matchState.selectedDef = { id, el: btnEl };
+    btnEl.classList.add("border-amber-500", "bg-amber-50");
+  }
+
+  if (matchState.selectedTerm && matchState.selectedDef) {
+    const t = matchState.selectedTerm;
+    const d = matchState.selectedDef;
+    matchState.selectedTerm = null;
+    matchState.selectedDef = null;
+
+    if (t.id === d.id) {
+      matchState.matched[t.id] = true;
+      [t.el, d.el].forEach(el => {
+        el.disabled = true;
+        el.classList.remove("border-amber-500", "bg-amber-50", "border-stone-200", "bg-white");
+        el.classList.add("border-emerald-400", "bg-emerald-50", "text-emerald-800", "opacity-55");
+      });
+      const found = Object.keys(matchState.matched).length;
+      document.getElementById("matchFound").textContent = found;
+      if (found === matchState.pairs.length) {
+        clearInterval(matchState.timerId);
+        const banner = document.getElementById("matchWinBanner");
+        banner.classList.remove("hidden");
+        document.getElementById("matchWinText").textContent = `Время: ${document.getElementById("matchTimer").textContent}, ошибок: ${matchState.errors}.`;
+      }
+    } else {
+      matchState.errors++;
+      document.getElementById("matchErrors").textContent = matchState.errors;
+      [t.el, d.el].forEach(el => {
+        el.classList.remove("border-amber-500", "bg-amber-50");
+        el.classList.add("border-rose-500", "bg-rose-50", "animate-shake");
+        setTimeout(() => el.classList.remove("border-rose-500", "bg-rose-50", "animate-shake"), 420);
+      });
+    }
+  }
+}
+
+// ===== MODE 4: TYPE TERM =====
+let typeState = { deck: [], idx: 0, streak: 0, checked: false };
+
+function normalizeAnswer(str) {
+  return String(str)
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^a-zа-я0-9\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function initTypeMode() {
+  const scope = document.getElementById("typeScopeSel").value;
+  typeState.deck = shuffle(filterByScope(scope));
+  typeState.idx = 0;
+  typeState.checked = false;
+  renderTypeCard();
+}
+
+function renderTypeCard() {
+  const stage = document.getElementById("typeStage");
+  if (typeState.deck.length === 0) {
+    document.getElementById("typeDefText").textContent = "В этой выборке нет терминов. Выбери другую область!";
+    document.getElementById("typeInput").disabled = true;
+    return;
+  }
+  document.getElementById("typeInput").disabled = false;
+  if (typeState.idx >= typeState.deck.length) {
+    typeState.deck = shuffle(typeState.deck);
+    typeState.idx = 0;
+  }
+  const item = typeState.deck[typeState.idx];
+  typeState.checked = false;
+
+  document.getElementById("typeMeta").textContent = item.group;
+  document.getElementById("typeCounter").textContent = `${typeState.idx + 1} / ${typeState.deck.length}`;
+  document.getElementById("typeDefText").textContent = item.def;
+  document.getElementById("typeHintOut").classList.add("hidden");
+  document.getElementById("typeFeedback").classList.add("hidden");
+  const inp = document.getElementById("typeInput");
+  inp.value = "";
+  inp.focus();
+  document.getElementById("typeCheckBtn").textContent = "Проверить (Enter)";
+}
+
+function checkTypeAnswer() {
+  if (typeState.deck.length === 0) return;
+  if (typeState.checked) {
+    typeState.idx++;
+    renderTypeCard();
+    return;
+  }
+  const item = typeState.deck[typeState.idx];
+  const userNorm = normalizeAnswer(document.getElementById("typeInput").value);
+  const accepted = [normalizeAnswer(item.term), ...item.aliases.map(normalizeAnswer)];
+  const isRight = userNorm.length > 0 && accepted.includes(userNorm);
+
+  typeState.checked = true;
+  const fb = document.getElementById("typeFeedback");
+  fb.classList.remove("hidden");
+
+  if (isRight) {
+    typeState.streak++;
+    if (typeState.streak > state.bestStreak) {
+      state.bestStreak = typeState.streak;
+      saveState();
+    }
+    fb.className = "p-4 rounded-2xl text-sm space-y-1 bg-emerald-50 border border-emerald-200 text-emerald-950";
+    fb.innerHTML = `<div><strong>✓ Верно!</strong> ${escapeHtml(item.term)}</div><div class="text-xs text-amber-900">💡 ${escapeHtml(item.hint)}</div>`;
+  } else {
+    typeState.streak = 0;
+    fb.className = "p-4 rounded-2xl text-sm space-y-1 bg-rose-50 border border-rose-200 text-rose-950";
+    fb.innerHTML = `<div><strong>✕ Правильный ответ:</strong> <span class="font-extrabold">${escapeHtml(item.term)}</span></div><div class="text-xs text-amber-900">💡 ${escapeHtml(item.hint)}</div>`;
+  }
+  document.getElementById("typeStreak").textContent = typeState.streak;
+  document.getElementById("typeBestStreak").textContent = state.bestStreak;
+  document.getElementById("typeCheckBtn").textContent = "Дальше (Enter) →";
+}
+
+// ===== MODE 5: DICTIONARY =====
+function renderDict() {
+  const container = document.getElementById("dictContainer");
+  const q = normalizeAnswer(document.getElementById("dictSearch").value);
+  const filtered = TERMS.filter(t => {
+    if (!q) return true;
+    return normalizeAnswer(t.term + " " + t.def + " " + t.hint).includes(q);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-stone-200 text-center text-slate-500">Ничего не найдено.</div>`;
+    return;
+  }
+
+  let sections = [];
+  if (state.dictGroup === "columns") {
+    sections = [
+      { title: "Левый столбец (24)", items: filtered.filter(t => t.col === "left") },
+      { title: "Средний столбец (24)", items: filtered.filter(t => t.col === "mid") },
+      { title: "Правый столбец (14)", items: filtered.filter(t => t.col === "right") }
+    ];
+  } else {
+    sections = SEMANTIC_GROUPS.map(g => ({ title: g, items: filtered.filter(t => t.group === g) }));
+  }
+
+  container.innerHTML = "";
+  sections.forEach(sec => {
+    if (sec.items.length === 0) return;
+    const block = document.createElement("div");
+    block.className = "space-y-2.5";
+    block.innerHTML = `<h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 px-1">${escapeHtml(sec.title)} (${sec.items.length})</h3>`;
+    const grid = document.createElement("div");
+    grid.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+
+    sec.items.forEach(t => {
+      const isL = !!state.learned[t.id];
+      const isH = !!state.hard[t.id];
+      const card = document.createElement("div");
+      card.className = `p-4 rounded-2xl border transition space-y-2 ${isL ? "bg-emerald-50/50 border-emerald-200" : "bg-white border-stone-200"}`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="font-extrabold text-sm sm:text-base text-slate-900">
+            <span class="font-mono text-xs text-slate-400 mr-1.5">#${t.id}</span>${escapeHtml(t.term)}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="d-hard px-2 py-1 rounded-lg text-[11px] font-bold border transition ${isH ? "bg-amber-500 text-white border-amber-500" : "bg-white text-amber-800 border-amber-200 hover:bg-amber-50"}" title="Сложное">★</button>
+            <button type="button" class="d-learn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${isL ? "bg-[#2f5d50] text-white border-[#2f5d50]" : "bg-white text-slate-600 border-stone-300 hover:border-[#2f5d50]"}">${isL ? "✓ Выучено" : "○ Учу"}</button>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${escapeHtml(t.def)}</p>
+        <div class="text-xs text-amber-900 bg-amber-50/80 px-2.5 py-1.5 rounded-xl border border-amber-200/80">
+          <strong>💡</strong> ${escapeHtml(t.hint)}
+        </div>
+      `;
+      card.querySelector(".d-learn").addEventListener("click", () => {
+        if (state.learned[t.id]) delete state.learned[t.id];
+        else { state.learned[t.id] = true; delete state.hard[t.id]; }
+        saveState(); updateHeaderProgress(); renderDict();
+      });
+      card.querySelector(".d-hard").addEventListener("click", () => {
+        if (state.hard[t.id]) delete state.hard[t.id];
+        else { state.hard[t.id] = true; delete state.learned[t.id]; }
+        saveState(); updateHeaderProgress(); renderDict();
+      });
+      grid.appendChild(card);
+    });
+    block.appendChild(grid);
+    container.appendChild(block);
+  });
+}
+
+// ===== INIT & EVENTS =====
+document.addEventListener("DOMContentLoaded", () => {
+  loadState();
+  updateHeaderProgress();
+
+  // Populate semantic group select in Flashcards
+  const gSel = document.getElementById("fcGroupSelect");
+  SEMANTIC_GROUPS.forEach(g => {
+    const opt = document.createElement("option");
+    opt.value = g;
+    opt.textContent = g;
+    gSel.appendChild(opt);
+  });
+
+  // Nav tabs
+  document.querySelectorAll(".nav-tab").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  // Safe double-click reset
+  let resetArmed = false, resetTimer = null;
+  const resetBtn = document.getElementById("resetBtn");
+  resetBtn.addEventListener("click", () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = "Точно?";
+      resetBtn.classList.add("bg-rose-600", "text-white");
+      resetTimer = setTimeout(() => {
+        resetArmed = false;
+        resetBtn.textContent = "Сброс";
+        resetBtn.classList.remove("bg-rose-600", "text-white");
+      }, 3000);
+    } else {
+      clearTimeout(resetTimer);
+      resetArmed = false;
+      resetBtn.textContent = "Сброс";
+      resetBtn.classList.remove("bg-rose-600", "text-white");
+      state.learned = {};
+      state.hard = {};
+      state.bestStreak = 0;
+      saveState();
+      updateHeaderProgress();
+      rebuildFlashcardDeck(false);
+      renderDict();
+    }
+  });
+
+  // Flashcard controls
+  document.querySelectorAll(".fc-scope").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.fcScope = btn.dataset.scope;
+      document.querySelectorAll(".fc-scope").forEach(b => {
+        b.className = b.dataset.scope === state.fcScope
+          ? "fc-scope px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1e293b] text-white"
+          : "fc-scope px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-100 text-slate-700 hover:bg-stone-200";
+      });
+      rebuildFlashcardDeck(false);
+    });
+  });
+  gSel.addEventListener("change", () => { state.fcGroup = gSel.value; rebuildFlashcardDeck(false); });
+  document.getElementById("fcDirBtn").addEventListener("click", (e) => {
+    state.fcDir = state.fcDir === "termToDef" ? "defToTerm" : "termToDef";
+    e.target.textContent = state.fcDir === "termToDef" ? "⇄ Термин → Определение" : "⇄ Определение → Термин";
+    state.fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById("fcShuffleBtn").addEventListener("click", () => rebuildFlashcardDeck(true));
+  document.getElementById("fcCardWrapper").addEventListener("click", flipFlashcard);
+  document.getElementById("fcPrevBtn").addEventListener("click", () => {
+    if (!state.fcDeck.length) return;
+    state.fcIdx = (state.fcIdx - 1 + state.fcDeck.length) % state.fcDeck.length;
+    state.fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById("fcNextBtn").addEventListener("click", () => {
+    if (!state.fcDeck.length) return;
+    state.fcIdx = (state.fcIdx + 1) % state.fcDeck.length;
+    state.fcFlipped = false;
+    renderFlashcard();
+  });
+  document.getElementById("fcShowHintBtn").addEventListener("click", () => {
+    if (!state.fcFlipped) flipFlashcard();
+    document.getElementById("fcHintBox").classList.remove("hidden");
+  });
+  document.getElementById("fcRate1").addEventListener("click", () => rateFlashcard(1));
+  document.getElementById("fcRate2").addEventListener("click", () => rateFlashcard(2));
+  document.getElementById("fcRate3").addEventListener("click", () => rateFlashcard(3));
+
+  // Quiz controls
+  document.getElementById("quizStartBtn").addEventListener("click", startQuiz);
+
+  // Match controls
+  document.getElementById("matchNewBtn").addEventListener("click", startMatchRound);
+  document.getElementById("matchWinNextBtn").addEventListener("click", startMatchRound);
+  document.getElementById("matchScopeSel").addEventListener("change", startMatchRound);
+
+  // Type mode controls
+  document.getElementById("typeScopeSel").addEventListener("change", initTypeMode);
+  document.getElementById("typeCheckBtn").addEventListener("click", checkTypeAnswer);
+  document.getElementById("typeInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); checkTypeAnswer(); }
+  });
+  document.getElementById("typeHintAssocBtn").addEventListener("click", () => {
+    const item = typeState.deck[typeState.idx];
+    if (!item) return;
+    const out = document.getElementById("typeHintOut");
+    out.classList.remove("hidden");
+    out.innerHTML = `<strong>💡 Ассоциация:</strong> ${escapeHtml(item.hint)}`;
+  });
+  document.getElementById("typeHintLetterBtn").addEventListener("click", () => {
+    const item = typeState.deck[typeState.idx];
+    if (!item) return;
+    const shortName = item.term.split("(")[0].trim();
+    const out = document.getElementById("typeHintOut");
+    out.classList.remove("hidden");
+    out.innerHTML = `<strong>🔤 Подсказка:</strong> начинается на «<strong>${escapeHtml(shortName[0])}</strong>», длина основного названия — <strong>${shortName.length}</strong> симв.`;
+  });
+
+  // Dictionary controls
+  document.getElementById("toggleTrapsBtn").addEventListener("click", () => {
+    const body = document.getElementById("trapsBody");
+    const hidden = body.classList.toggle("hidden");
+    document.getElementById("trapsArrow").textContent = hidden ? "Показать ↓" : "Скрыть ↑";
+  });
+  document.getElementById("dictSearch").addEventListener("input", renderDict);
+  document.querySelectorAll(".dict-group-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.dictGroup = btn.dataset.dgroup;
+      document.querySelectorAll(".dict-group-btn").forEach(b => {
+        b.className = b.dataset.dgroup === state.dictGroup
+          ? "dict-group-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1e293b] text-white"
+          : "dict-group-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+      });
+      renderDict();
+    });
+  });
+
+  // Global hotkeys for Flashcards
+  document.addEventListener("keydown", (e) => {
+    if (state.tab !== "cards") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+    if (e.code === "Space") { e.preventDefault(); flipFlashcard(); }
+    else if (e.key === "1") rateFlashcard(1);
+    else if (e.key === "2") rateFlashcard(2);
+    else if (e.key === "3") rateFlashcard(3);
+  });
+
+  rebuildFlashcardDeck(false);
+});
+  </script>
+</body>
+</html>
